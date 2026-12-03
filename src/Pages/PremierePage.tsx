@@ -1,10 +1,13 @@
-function PremierePage() {
+import Header from "./Header";
+import Porte from "./Porte";
+
+export default function PremierePage() {
   return (
-    <div className="container">
-      <h1>Welcome to the Premiere Page</h1>
-      <p>This is the main landing page of the application.</p>
-    </div>
+    <>
+      <Header />
+      <main>
+        <Porte />
+      </main>
+    </>
   );
 }
-
-export default PremierePage;
