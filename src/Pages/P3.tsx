@@ -1,6 +1,8 @@
 // P3.tsx
 import { Link } from "react-router-dom";
 import Header from "./Header";
+import NavigationPages from "../Composents/NavigationPages";
+
 
 export default function P3() {
   return (
@@ -11,6 +13,7 @@ export default function P3() {
         <p>Contenu de la page 3.</p>
         <Link to="/p4">Page suivante</Link>
       </main>
+      <NavigationPages />
     </>
   );
 }
