@@ -10,10 +10,23 @@ import P5 from "./Pages/P5";
 import P6 from "./Pages/P6";
 import P7 from "./Pages/P7";
 import P8 from "./Pages/P8";
+import SymbolTrail from "./Composents/SymbolTrail";
+
+const SYMBOLS = ["福", "ㅊ", "力", "قوة", "☾", "✿", "§", "∞"];
+const COLORS = ["#e0e79a", "#e0e79a", "#e0e79a", "#e0e79a"];
+const SIZE: [number, number] = [10, 30];
 
 function App() {
   return (
     <Router>
+      <SymbolTrail
+        symbols={SYMBOLS}
+        colors={COLORS}
+        spacing={10}
+        lifetime={1500}
+        size={SIZE}
+        maxCount={70}
+      />
       <VisitedPagesProvider>
         <Routes>
           <Route path="/" element={<PremierePage />} />
