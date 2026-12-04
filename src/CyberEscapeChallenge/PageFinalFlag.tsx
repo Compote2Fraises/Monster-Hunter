@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import rickrollVideo from "../assets/rickroll.mp4";
 import "./cyber.css";
 import Header from "../Pages/Header";
-import NavigationPages from "../Composents/NavigationPages";
 
 export function PageFinalFlag() {
   return (
