@@ -12,6 +12,9 @@ import P6 from "./Pages/2033";
 import P7 from "./Pages/2037";
 import P8 from "./Pages/2040";
 import SymbolTrail from "./Composents/SymbolTrail";
+import PageCyber from "./CyberEscapeChallenge/PageCyber";
+import PageFinalFlag from "./CyberEscapeChallenge/PageFinalFlag";
+import HautBas from "./Pages/HautBas";
 
 const SYMBOLS = ["福", "ㅊ", "力", "قوة", "☾", "✿", "§", "∞"];
 const COLORS = ["#e0e79a", "#e0e79a", "#e0e79a", "#e0e79a"];
