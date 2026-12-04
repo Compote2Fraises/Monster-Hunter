@@ -3,12 +3,14 @@ import { Link } from "react-router-dom";
 import Header from "./Header";
 import NavigationPages from "../Composents/NavigationPages";
 import SectionAnnee from "../Composents/SectionAnnee";
-import photo2027 from "../assets/photo1.jpg";
+import photo2027 from "../assets/photo2027.jpeg";
+import BoutonJeu from "../Composents/BoutonJeu";
 
 export default function P2() {
   return (
     <>
       <Header />
+      <BoutonJeu />
       <main>
         <SectionAnnee
   annee={2027}
@@ -24,6 +26,7 @@ export default function P2() {
 
 />
       </main>
+      
       <NavigationPages />
     </>
   );
