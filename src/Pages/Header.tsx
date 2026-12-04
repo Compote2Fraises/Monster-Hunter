@@ -1,4 +1,4 @@
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useVisitedPages } from "../context/VisitedPagesContext";
 import type { ChangeEvent } from "react";
 
@@ -22,7 +22,9 @@ function Header() {
         borderBottom: "1px solid #333",
       }}
     >
-      <h1 style={{ margin: 0, fontSize: "1.5rem" }}>Mon Site</h1>
+      <Link to="/" style={{ color: "inherit", textDecoration: "none" }}>
+        <h1 style={{ margin: 0, fontSize: "1.5rem", cursor: "pointer" }}>Le musée du TURFU</h1>
+      </Link>
 
       <div>
         <label htmlFor="menu" style={{ marginRight: "8px" }}>

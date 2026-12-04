@@ -4,9 +4,18 @@ import suivanteImg from "../assets/page_suivante.png";
 
 const ORDRE = ["/", "/p1", "/p2", "/p3", "/p4", "/p5", "/p6", "/p7", "/p8"];
 
-const styleBouton = {
+const styleBarre = {
   position: "fixed",
-  bottom: "16px",
+  bottom: 0,
+  left: 0,
+  right: 0,
+  height: "100px",
+  display: "flex",
+  justifyContent: "space-between",
+  alignItems: "center",
+  padding: "0 16px",
+  backgroundColor: "#0B162C",
+  boxShadow: "0 -12px 16px 0 #0B162C", // petit dégradé doux au-dessus de la barre
   zIndex: 50,
 } as const;
 
@@ -25,18 +34,22 @@ export default function NavigationPages() {
   const suivant = index >= 0 && index < ORDRE.length - 1 ? ORDRE[index + 1] : null;
 
   return (
-    <>
-      {precedent && (
-        <Link to={precedent} style={{ ...styleBouton, left: "16px" }} aria-label="Page précédente">
+    <nav style={styleBarre}>
+      {precedent ? (
+        <Link to={precedent} aria-label="Page précédente">
           <img src={precedenteImg} alt="Page précédente" style={styleImage} />
         </Link>
+      ) : (
+        <span />
       )}
 
-      {suivant && (
-        <Link to={suivant} style={{ ...styleBouton, right: "16px" }} aria-label="Page suivante">
+      {suivant ? (
+        <Link to={suivant} aria-label="Page suivante">
           <img src={suivanteImg} alt="Page suivante" style={styleImage} />
         </Link>
+      ) : (
+        <span />
       )}
-    </>
+    </nav>
   );
 }
