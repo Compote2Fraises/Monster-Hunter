@@ -20,6 +20,7 @@ type DoorZone = {
   width: number;
   height: number;
   isOpen: boolean;
+  alreadyOpened: boolean;
 };
 
 type DoorEffectType =
@@ -61,6 +62,9 @@ const DIRECTION_ROW_INDEX: Record<Direction, number> = {
   right: 2,
   up: 3,
 };
+
+const BASE_VOLUME = 0.25;
+const BASE_PLAYBACK_RATE = 1.0;
 
 const DOOR_EFFECT_POOL: DoorOutcome[] = [
   ...Array.from({ length: 3 }, () => ({
@@ -117,6 +121,40 @@ function drawRandomDoorOutcome(): DoorOutcome {
   return DOOR_EFFECT_POOL[index];
 }
 
+const FALLBACK_DOORS: Array<{ id: string; x: number; y: number; w: number; h: number }> = [
+  { id: "80", x: 160, y: 160, w: 32, h: 31 },
+  { id: "81", x: 128, y: 479.375, w: 33.3125, h: 32 },
+  { id: "82", x: 191.739, y: 671.174, w: 33.6087, h: 33.7391 },
+  { id: "83", x: 95, y: 831.818, w: 34.0909, h: 32.4545 },
+  { id: "84", x: 574, y: 832.273, w: 35.1818, h: 32.3636 },
+  { id: "86", x: 543.75, y: 704.375, w: 33.625, h: 32.875 },
+  { id: "88", x: 351.636, y: 736.364, w: 34.3636, h: 31.4545 },
+  { id: "89", x: 413.091, y: 542.727, w: 41.2727, h: 33.6364 },
+  { id: "90", x: 350.625, y: 416.25, w: 34.5, h: 31 },
+  { id: "91", x: 383.455, y: 224.545, w: 34, h: 33.2727 },
+  { id: "92", x: 601.375, y: 126.25, w: 43.25, h: 35 },
+  { id: "93", x: 637.375, y: 383.75, w: 37.125, h: 33.375 },
+  { id: "94", x: 542.727, y: 702.909, w: 34.5455, h: 34.3636 },
+  { id: "95", x: 573.545, y: 831.182, w: 37.8182, h: 33.9091 },
+  { id: "96", x: 798, y: 383.5, w: 40.25, h: 33 },
+  { id: "97", x: 831.818, y: 574.364, w: 35.6364, h: 32.7273 },
+  { id: "98", x: 895.25, y: 669.875, w: 34.75, h: 35.375 },
+  { id: "99", x: 991.375, y: 830, w: 34.875, h: 35.625 },
+  { id: "100", x: 895.875, y: 224.25, w: 33.625, h: 32.5 },
+  { id: "101", x: 958.125, y: 64.125, w: 37.875, h: 31.125 },
+  { id: "102", x: 1085.45, y: 159.455, w: 36, h: 33.8182 },
+  { id: "104", x: 1020.55, y: 382.182, w: 42, h: 37.8182 },
+  { id: "105", x: 1116.88, y: 576.125, w: 37.5, h: 33.375 },
+  { id: "107", x: 1213.45, y: 704.364, w: 36.5455, h: 32.5455 },
+  { id: "108", x: 1245.88, y: 416.5, w: 37.25, h: 32.375 },
+  { id: "109", x: 1273, y: 192, w: 41, h: 31.5 },
+  { id: "110", x: 1338.5, y: 352.5, w: 38, h: 31.5 },
+  { id: "111", x: 1438.25, y: 128.25, w: 36.75, h: 31.375 },
+  { id: "112", x: 1471.63, y: 448.625, w: 35.375, h: 30.75 },
+  { id: "113", x: 1407, y: 607.375, w: 35.5, h: 32.625 },
+  { id: "114", x: 1470.75, y: 800.5, w: 38.75, h: 33.75 },
+];
+
 const assetImagesMap = import.meta.glob("../assets/**/*.{png,jpg,jpeg,webp}", {
   eager: true,
   import: "default",
@@ -168,47 +206,6 @@ function findExternalTilesetXml(sourceAttr: string): string | null {
   return null;
 }
 
-function isCollisionObject(objEl: Element): boolean {
-  let parent: Element | null = objEl.parentElement;
-  while (parent) {
-    if (parent.tagName.toLowerCase() === "objectgroup") {
-      const gName = (parent.getAttribute("name") || "").trim().toLowerCase();
-      const gType = (parent.getAttribute("type") || parent.getAttribute("class") || "")
-        .trim()
-        .toLowerCase();
-      if (gName === "collisions" || gName === "collision" || gType === "collisions" || gType === "collision") {
-        return true;
-      }
-    }
-    parent = parent.parentElement;
-  }
-
-  const oType = (objEl.getAttribute("type") || objEl.getAttribute("class") || "").trim().toLowerCase();
-  return oType === "collisions" || oType === "collision";
-}
-
-function isDoorObject(objEl: Element): boolean {
-  let parent: Element | null = objEl.parentElement;
-  while (parent) {
-    if (parent.tagName.toLowerCase() === "objectgroup") {
-      const gName = (parent.getAttribute("name") || "").trim().toLowerCase();
-      const gType = (parent.getAttribute("type") || parent.getAttribute("class") || "")
-        .trim()
-        .toLowerCase();
-      if (gName === "portes" || gName === "porte" || gName === "doors" || gName === "door") {
-        return true;
-      }
-      if (gType === "portes" || gType === "porte" || gType === "doors" || gType === "door") {
-        return true;
-      }
-    }
-    parent = parent.parentElement;
-  }
-
-  const oType = (objEl.getAttribute("type") || objEl.getAttribute("class") || "").trim().toLowerCase();
-  return oType === "portes" || oType === "porte" || oType === "doors" || oType === "door";
-}
-
 function getObjectBounds(objEl: Element): CollisionRect | null {
   const baseX = Number(objEl.getAttribute("x") ?? 0);
   const baseY = Number(objEl.getAttribute("y") ?? 0);
@@ -226,7 +223,6 @@ function getObjectBounds(objEl: Element): CollisionRect | null {
   }
 
   const coords = pointsAttr
-    .trim()
     .split(/\s+/)
     .map((pair) => pair.split(",").map(Number))
     .filter(([px, py]) => Number.isFinite(px) && Number.isFinite(py));
@@ -249,10 +245,12 @@ function getObjectBounds(objEl: Element): CollisionRect | null {
     if (absY > maxY) maxY = absY;
   }
 
-  const width = Math.max(16, maxX - minX);
-  const height = Math.max(16, maxY - minY);
-
-  return { x: minX, y: minY, width, height };
+  return {
+    x: minX,
+    y: minY,
+    width: Math.max(16, maxX - minX),
+    height: Math.max(16, maxY - minY),
+  };
 }
 
 function parseCsvGids(rawText: string): number[] {
@@ -288,12 +286,13 @@ function parseTmxMap(xmlString: string): {
   worldHeight: number;
   tileSize: number;
 } {
+  const normalizedXml = xmlString.replace(/\r\n/g, "\n");
   const parser = new DOMParser();
-  const doc = parser.parseFromString(xmlString, "application/xml");
+  const doc = parser.parseFromString(normalizedXml, "application/xml");
 
   const mapEl = doc.querySelector("map");
-  const cols = Number(mapEl?.getAttribute("width") ?? 28);
-  const rows = Number(mapEl?.getAttribute("height") ?? 18);
+  const cols = Number(mapEl?.getAttribute("width") ?? 50);
+  const rows = Number(mapEl?.getAttribute("height") ?? 30);
   const tileSize = Number(mapEl?.getAttribute("tilewidth") ?? 32);
 
   const worldWidth = Math.max(800, cols * tileSize);
@@ -359,25 +358,63 @@ function parseTmxMap(xmlString: string): {
   const rects: CollisionRect[] = [];
   const doors: DoorZone[] = [];
 
-  doc.querySelectorAll("object").forEach((objEl, idx) => {
-    const bounds = getObjectBounds(objEl);
-    if (!bounds) return;
+  doc.querySelectorAll("objectgroup").forEach((groupEl) => {
+    const gName = (groupEl.getAttribute("name") || "").trim().toLowerCase();
+    const gType = (groupEl.getAttribute("type") || groupEl.getAttribute("class") || "")
+      .trim()
+      .toLowerCase();
 
-    if (isCollisionObject(objEl)) {
-      rects.push(bounds);
-    } else if (isDoorObject(objEl)) {
-      const objId = objEl.getAttribute("id") ?? `${idx + 1}`;
-      doors.push({
-        id: `door-${objId}-${idx}`,
-        name: objEl.getAttribute("name")?.trim() || `Porte #${objId}`,
-        x: bounds.x,
-        y: bounds.y,
-        width: bounds.width,
-        height: bounds.height,
-        isOpen: false,
-      });
-    }
+    const isCollisionGroup =
+      gName === "collisions" || gName === "collision" || gType === "collisions" || gType === "collision";
+    const isDoorGroup =
+      gName === "portes" || gName === "porte" || gName === "doors" || gName === "door";
+
+    groupEl.querySelectorAll("object").forEach((objEl, idx) => {
+      const bounds = getObjectBounds(objEl);
+      if (!bounds) return;
+
+      const oType = (objEl.getAttribute("type") || objEl.getAttribute("class") || "")
+        .trim()
+        .toLowerCase();
+
+      if (isCollisionGroup || oType === "collisions" || oType === "collision") {
+        rects.push(bounds);
+      } else if (
+        isDoorGroup ||
+        oType === "portes" ||
+        oType === "porte" ||
+        oType === "doors" ||
+        oType === "door"
+      ) {
+        const objId = objEl.getAttribute("id") ?? `${idx + 1}`;
+        doors.push({
+          id: `door-${objId}-${idx}`,
+          name: objEl.getAttribute("name")?.trim() || `Porte #${objId}`,
+          x: bounds.x,
+          y: bounds.y,
+          width: bounds.width,
+          height: bounds.height,
+          isOpen: false,
+          alreadyOpened: false,
+        });
+      }
+    });
   });
+
+  if (doors.length === 0) {
+    FALLBACK_DOORS.forEach((d, idx) => {
+      doors.push({
+        id: `fallback-${d.id}-${idx}`,
+        name: `Porte #${d.id}`,
+        x: d.x,
+        y: d.y,
+        width: d.w,
+        height: d.h,
+        isOpen: false,
+        alreadyOpened: false,
+      });
+    });
+  }
 
   return {
     rects,
@@ -395,13 +432,14 @@ export function GamePage() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isMuted, setIsMuted] = useState(false);
   const [score, setScore] = useState(0);
-  const [doorCount, setDoorCount] = useState(0);
+  const [openDoorsCount, setOpenDoorsCount] = useState(0);
   const [lastEventText, setLastEventText] = useState<string | null>(null);
 
   useEffect(() => {
     const audio = new Audio(backgroundMusic);
     audio.loop = true;
-    audio.volume = 0.25;
+    audio.volume = BASE_VOLUME;
+    audio.playbackRate = BASE_PLAYBACK_RATE;
     audioRef.current = audio;
 
     return () => {
@@ -431,7 +469,7 @@ export function GamePage() {
       tileSize,
     } = parseTmxMap(mapTmxRaw);
 
-    setDoorCount(doors.length);
+    setOpenDoorsCount(doors.filter((d) => d.isOpen).length);
 
     for (const ts of tilesets) {
       if (!ts.imageSrc) continue;
@@ -518,32 +556,31 @@ export function GamePage() {
 
     const keys = new Set<string>();
 
+    const rectsOverlap = (
+      ax: number,
+      ay: number,
+      aw: number,
+      ah: number,
+      bx: number,
+      by: number,
+      bw: number,
+      bh: number
+    ) => ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+
     const hitsCollision = (x: number, y: number, size: number) => {
       if (x < 0 || y < 0 || x + size > worldWidth || y + size > worldHeight) {
         return true;
       }
 
       for (const rect of collisionRects) {
-        const overlaps =
-          x < rect.x + rect.width &&
-          x + size > rect.x &&
-          y < rect.y + rect.height &&
-          y + size > rect.y;
-
-        if (overlaps) {
+        if (rectsOverlap(x, y, size, size, rect.x, rect.y, rect.width, rect.height)) {
           return true;
         }
       }
 
       for (const door of doors) {
         if (door.isOpen) continue;
-        const overlaps =
-          x < door.x + door.width &&
-          x + size > door.x &&
-          y < door.y + door.height &&
-          y + size > door.y;
-
-        if (overlaps) {
+        if (rectsOverlap(x, y, size, size, door.x, door.y, door.width, door.height)) {
           return true;
         }
       }
@@ -552,23 +589,23 @@ export function GamePage() {
     };
 
     const findNearbyDoor = (): DoorZone | null => {
-      const margin = 24;
-      const px1 = player.x - margin;
-      const py1 = player.y - margin;
-      const px2 = player.x + player.size + margin;
-      const py2 = player.y + player.size + margin;
-
+      const margin = 28;
       let closest: DoorZone | null = null;
       let bestDist = Infinity;
 
       for (const door of doors) {
-        const overlaps =
-          px1 < door.x + door.width &&
-          px2 > door.x &&
-          py1 < door.y + door.height &&
-          py2 > door.y;
+        const near = rectsOverlap(
+          player.x - margin,
+          player.y - margin,
+          player.size + margin * 2,
+          player.size + margin * 2,
+          door.x,
+          door.y,
+          door.width,
+          door.height
+        );
 
-        if (!overlaps) continue;
+        if (!near) continue;
         const cx = door.x + door.width / 2;
         const cy = door.y + door.height / 2;
         const dist = Math.hypot(cx - (player.x + player.size / 2), cy - (player.y + player.size / 2));
@@ -595,6 +632,19 @@ export function GamePage() {
       }
     };
 
+    const resetAllDoorEffects = () => {
+      invertControlsActive = false;
+      flipTopBottomActive = false;
+      flipLeftRightActive = false;
+      upsideDownPlayerActive = false;
+      moonwalkActive = false;
+
+      if (audioRef.current) {
+        audioRef.current.volume = BASE_VOLUME;
+        audioRef.current.playbackRate = BASE_PLAYBACK_RATE;
+      }
+    };
+
     const applySoundVariation = () => {
       const audio = audioRef.current;
       if (!audio) return;
@@ -604,21 +654,30 @@ export function GamePage() {
       audio.playbackRate = rates[Math.floor(Math.random() * rates.length)];
     };
 
-    const toggleDoorAndTriggerEffect = (door: DoorZone) => {
-      door.isOpen = !door.isOpen;
-      const stateLabel = door.isOpen ? "ouverte" : "fermée";
+    const openDoorOnceAndTriggerEffect = (door: DoorZone) => {
+      if (door.alreadyOpened) {
+        setLastEventText(`${door.name} est déjà ouverte`);
+        return;
+      }
+
+      door.isOpen = true;
+      door.alreadyOpened = true;
+      setOpenDoorsCount(doors.filter((d) => d.isOpen).length);
+
+      resetAllDoorEffects();
+      setScore((prev) => prev + 1);
 
       const outcome = drawRandomDoorOutcome();
 
       switch (outcome.effect) {
         case "invert_controls":
-          invertControlsActive = !invertControlsActive;
+          invertControlsActive = true;
           break;
         case "flip_top_bottom":
-          flipTopBottomActive = !flipTopBottomActive;
+          flipTopBottomActive = true;
           break;
         case "flip_left_right":
-          flipLeftRightActive = !flipLeftRightActive;
+          flipLeftRightActive = true;
           break;
         case "sound_variation":
           applySoundVariation();
@@ -630,16 +689,16 @@ export function GamePage() {
           setScore((prev) => prev + (outcome.pointDelta ?? -1));
           break;
         case "upside_down_player":
-          upsideDownPlayerActive = !upsideDownPlayerActive;
+          upsideDownPlayerActive = true;
           break;
         case "moonwalk":
-          moonwalkActive = !moonwalkActive;
+          moonwalkActive = true;
           break;
         case "none":
           break;
       }
 
-      setLastEventText(`${door.name} (${stateLabel}) → ${outcome.label}`);
+      setLastEventText(`${door.name} ouverte → +1 pt • ${outcome.label}`);
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -657,7 +716,7 @@ export function GamePage() {
       if (key === "e") {
         const nearbyDoor = findNearbyDoor();
         if (nearbyDoor) {
-          toggleDoorAndTriggerEffect(nearbyDoor);
+          openDoorOnceAndTriggerEffect(nearbyDoor);
         } else {
           setLastEventText("Aucune porte à proximité (appuie sur E près d'une porte)");
         }
@@ -784,11 +843,17 @@ export function GamePage() {
       for (const door of doors) {
         const dx = door.x - camX;
         const dy = door.y - camY;
-        ctx.fillStyle = door.isOpen ? "rgba(34, 197, 94, 0.25)" : "rgba(239, 68, 68, 0.65)";
-        ctx.fillRect(dx, dy, door.width, door.height);
-        ctx.strokeStyle = door.isOpen ? "#22c55e" : "#fca5a5";
-        ctx.lineWidth = 2;
-        ctx.strokeRect(dx, dy, door.width, door.height);
+        const cx = dx + door.width / 2;
+        const cy = dy + door.height / 2;
+
+        ctx.strokeStyle = door.isOpen ? "rgba(74, 222, 128, 0.35)" : "rgba(248, 113, 113, 0.45)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(dx + 1, dy + 1, Math.max(0, door.width - 2), Math.max(0, door.height - 2));
+
+        ctx.fillStyle = door.isOpen ? "rgba(74, 222, 128, 0.65)" : "rgba(248, 113, 113, 0.75)";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 2.5, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       if (SHOW_COLLISION_DEBUG) {
@@ -843,13 +908,13 @@ export function GamePage() {
       }
 
       const nearby = findNearbyDoor();
-      if (nearby) {
+      if (nearby && !nearby.alreadyOpened) {
         const promptX = nearby.x + nearby.width / 2 - camX;
         const promptY = nearby.y - 6 - camY;
-        ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
-        ctx.fillRect(promptX - 10, promptY - 12, 20, 14);
-        ctx.fillStyle = "#facc15";
-        ctx.font = "bold 11px sans-serif";
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        ctx.fillRect(promptX - 9, promptY - 11, 18, 13);
+        ctx.fillStyle = "#fde047";
+        ctx.font = "bold 10px sans-serif";
         ctx.textAlign = "center";
         ctx.fillText("E", promptX, promptY - 1);
         ctx.textAlign = "start";
@@ -893,7 +958,7 @@ export function GamePage() {
         >
           {isMuted ? "🔇 Musique coupée" : "🔊 Musique active"}
         </button>
-        <span>Portes : {doorCount}</span>
+        <span>Portes ouvertes : {openDoorsCount}</span>
         <span>Score : {score}</span>
         {lastEventText && <span>• {lastEventText}</span>}
       </div>
@@ -906,7 +971,7 @@ export function GamePage() {
           maxWidth: "800px",
           aspectRatio: "800 / 500",
           border: "2px solid #38bdf8",
-          backgroundColor: "#0B162C",
+          backgroundColor: "#0f172a",
           display: "block",
           margin: "0 auto",
         }}
