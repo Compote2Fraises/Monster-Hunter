@@ -8,16 +8,16 @@ export interface VisitedPage {
 
 const PAGE_TITLES: Record<string, string> = {
   "/": "Accueil",
-  "/p1": "Page 1",
-  "/p2": "Page 2",
-  "/p3": "Page 3",
-  "/p4": "Page 4",
-  "/p5": "Page 5",
-  "/p6": "Page 6",
-  "/p7": "Page 7",
-  "/p8": "Page 8",
-  "/pjeu": "Jeu",
-  "/hautbas": "Haut / Bas",
+  "/2026": "2026",
+  "/2027": "2027",
+  "/2028": "2028",
+  "/2031": "2031",
+  "/2035": "2035",
+  "/2033": "2033",
+  "/2037": "2037",
+  "/2040": "2040",
+  "/pjeu": "Labyrinthe",
+  "/hautbas": "Casino",
 };
 
 function makePage(path: string): VisitedPage {

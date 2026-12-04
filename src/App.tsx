@@ -2,18 +2,15 @@ import "./App.css";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { VisitedPagesProvider } from "./context/VisitedPagesContext";
 import PremierePage from "./Pages/PremierePage";
-import PageCyber from "./CyberEscapeChallenge/PageCyber";
-import PageFinalFlag from "./CyberEscapeChallenge/PageFinalFlag";
-import P1 from "./Pages/P1";
-import P2 from "./Pages/P2";
-import HautBas from "./Pages/HautBas";
+import P1 from "./Pages/2026";
+import P2 from "./Pages/2027";
 import PJeu from "./Pages/PJeu";
-import P3 from "./Pages/P3";
-import P4 from "./Pages/P4";
-import P5 from "./Pages/P5";
-import P6 from "./Pages/P6";
-import P7 from "./Pages/P7";
-import P8 from "./Pages/P8";
+import P3 from "./Pages/2028";
+import P4 from "./Pages/2031";
+import P5 from "./Pages/2035";
+import P6 from "./Pages/2033";
+import P7 from "./Pages/2037";
+import P8 from "./Pages/2040";
 import SymbolTrail from "./Composents/SymbolTrail";
 
 const SYMBOLS = ["福", "ㅊ", "力", "قوة", "☾", "✿", "§", "∞"];
@@ -35,15 +32,14 @@ function App() {
         <Routes>
           <Route path="/" element={<PremierePage />} />
           <Route path="/pjeu" element={<PJeu />} />
-          <Route path="/hautbas" element={<HautBas />} />
-          <Route path="/p1" element={<P1 />} />
-          <Route path="/p2" element={<P2 />} />
-          <Route path="/p3" element={<P3 />} />
-          <Route path="/p4" element={<P4 />} />
-          <Route path="/p5" element={<P5 />} />
-          <Route path="/p6" element={<P6 />} />
-          <Route path="/p7" element={<P7 />} />
-          <Route path="/p8" element={<P8 />} />
+          <Route path="/2026" element={<P1 />} />
+          <Route path="/2027" element={<P2 />} />
+          <Route path="/2028" element={<P3 />} />
+          <Route path="/2031" element={<P4 />} />
+          <Route path="/2035" element={<P5 />} />
+          <Route path="/2033" element={<P6 />} />
+          <Route path="/2037" element={<P7 />} />
+          <Route path="/2040" element={<P8 />} />
           <Route path="/hautbas" element={<HautBas />} />
           <Route path="/cyber" element={<PageCyber />} />
           <Route path="/final-flag" element={<PageFinalFlag />} />

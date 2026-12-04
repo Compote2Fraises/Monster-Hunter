@@ -3,13 +3,15 @@ import { useVisitedPages } from "../context/VisitedPagesContext";
 import precedenteImg from "../assets/page_precedente.png";
 import suivanteImg from "../assets/page_suivante.png";
 import "./NavigationPages.css";
+import labyrintheImg from "../assets/bouton-labyrinthe.png";
+import casinoImg from "../assets/bouton-casino.png";
 
-const ORDRE = ["/", "/p1", "/p2", "/p3", "/p4", "/p5", "/p6", "/p7", "/p8"];
+const ORDRE = ["/", "/2026", "/2027", "/2028", "/2031", "/2035", "/2033", "/2037", "/2040"];
 
 // Boutons du centre : ils apparaissent quand l'utilisateur a atteint la page "debloqueeA"
 const ACCES_SPECIAUX = [
-  { path: "/pjeu", label: "Labyrinthe", debloqueeA: "/p2" },
-  { path: "/hautbas", label: "Casino", debloqueeA: "/p6" },
+  { path: "/pjeu", label: "Labyrinthe", image: labyrintheImg, debloqueeA: "/2027" },
+  { path: "/hautbas", label: "Casino", image: casinoImg, debloqueeA: "/2033" },
 ];
 
 interface NavigationPagesProps {
@@ -54,17 +56,18 @@ export default function NavigationPages({
       </div>
 
       <div className="navigation-pages__centre">
-        {acces.map((a) => (
-          <Link
-            key={a.path}
-            to={a.path}
-            state={{ from: pathname }}
-            className="navigation-pages__acces"
-          >
-            {a.label}
-          </Link>
-        ))}
-      </div>
+  {acces.map((a) => (
+    <Link
+      key={a.path}
+      to={a.path}
+      state={{ from: pathname }}
+      className="navigation-pages__acces"
+      aria-label={a.label}
+    >
+      <img src={a.image} alt={a.label} />
+    </Link>
+  ))}
+</div>
 
       <div className="navigation-pages__suivant">
         {suivant && (

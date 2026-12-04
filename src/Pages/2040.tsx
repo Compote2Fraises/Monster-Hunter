@@ -2,7 +2,7 @@
 import Header from "./Header";
 import NavigationPages from "../Composents/NavigationPages";
 import SectionAnnee from "../Composents/SectionAnnee";
-import photo2040 from "../assets/photo1.jpg";
+import photo2040 from "../assets/photo2040.jpeg";
 
 export default function P8() {
   return (

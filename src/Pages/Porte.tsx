@@ -14,7 +14,7 @@ export default function Porte() {
 
       {/* Bouton posé sur la poignée */}
       <button
-        onClick={() => navigate("/p1")}
+        onClick={() => navigate("/2026")}
         aria-label="Ouvrir la porte"
         title="Ouvrir la porte"
         style={{
