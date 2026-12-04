@@ -17,6 +17,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/p7": "Page 7",
   "/p8": "Page 8",
   "/pjeu": "Jeu",
+  "/hautbas": "Haut / Bas",
 };
 
 function makePage(path: string): VisitedPage {
