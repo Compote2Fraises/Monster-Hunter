@@ -1,16 +1,30 @@
-// P4.tsx
+// P2.tsx
 import { Link } from "react-router-dom";
 import Header from "./Header";
+import NavigationPages from "../Composents/NavigationPages";
+import SectionAnnee from "../Composents/SectionAnnee";
+import photo2031 from "../assets/photo1.jpg";
 
-export default function P4() {
+export default function P2() {
   return (
     <>
       <Header />
-      <main style={{ padding: "24px" }}>
-        <h2>Page 4</h2>
-        <p>Contenu de la page 4.</p>
-        <Link to="/p5">Page suivante</Link>
+      <main>
+        <SectionAnnee
+  annee={2031}
+  image={photo2031}
+  alt="Compréhension ultime"
+  auteur="Trerauh M."
+  titre="Compréhension ultime"
+  disposition="photo-gauche"
+  texte={[
+    "L'outil est présenté comme la solution définitive aux barrières linguistiques : un système capable de traduire en temps réel n'importe quelle langue, accent ou expression. Les entreprises y voient l'accélération immédiate des échanges mondiaux.",
+    "À l'usage, chacun s'habitue à parler sans filtre ni effort de compréhension. Les nuances, les hésitations et les sous-entendus sont lissés au profit d'une communication jugée plus fluide et plus rapide.",
+  ]}
+
+/>
       </main>
+      <NavigationPages />
     </>
   );
 }

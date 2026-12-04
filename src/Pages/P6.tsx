@@ -1,16 +1,30 @@
-// P6.tsx
+// P2.tsx
 import { Link } from "react-router-dom";
 import Header from "./Header";
+import NavigationPages from "../Composents/NavigationPages";
+import SectionAnnee from "../Composents/SectionAnnee";
+import photo2035 from "../assets/photo2035.jpeg";
 
-export default function P6() {
+export default function P2() {
   return (
     <>
       <Header />
-      <main style={{ padding: "24px" }}>
-        <h2>Page 6</h2>
-        <p>Contenu de la page 6.</p>
-        <Link to="/p7">Page suivante</Link>
+      <main>
+        <SectionAnnee
+  annee={2035}
+  image={photo2035}
+  alt="Caillou volant"
+  auteur="Yivida J."
+  titre="Caillou volant"
+  disposition="photo-droite"
+  texte={[
+    "Une brève information circule : un simple caillou a été observé en train de se déplacer sans cause mécanique ou humaine apparente. L'événement reste marginal dans le flux quotidien des actualités.",
+    "La plupart des gens n'y prêtent guère attention, occupés par des sujets jugés plus concrets. L'incident est vite rangé au rang des curiosités sans conséquence.",
+  ]}
+
+/>
       </main>
+      <NavigationPages />
     </>
   );
 }
