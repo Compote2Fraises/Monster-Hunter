@@ -18,6 +18,9 @@ const PAGE_TITLES: Record<string, string> = {
   "/2040": "2040",
   "/pjeu": "Labyrinthe",
   "/hautbas": "Casino",
+  "/cyber" : "Cyber",
+  "/final-flag" : "FinalFlag",
+  "/PageFinale" : "PageFinale"
 };
 
 function makePage(path: string): VisitedPage {

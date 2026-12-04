@@ -1,0 +1,130 @@
+.finale {
+  min-height: calc(100vh - 70px);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 24px 180px;
+}
+
+/* Le bouton (ton image) */
+.finale__bouton {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.2s, filter 0.2s;
+}
+.finale__bouton img {
+  display: block;
+  width: min(360px, 70vw);
+  height: auto;
+}
+.finale__bouton:hover {
+  transform: scale(1.04);
+  filter: brightness(1.1);
+}
+.finale__bouton:active {
+  transform: scale(0.96);
+}
+
+/* Le texte final */
+.finale__texte {
+  max-width: 60ch;
+  text-align: center;
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 1.4rem;
+  line-height: 1.7;
+  color: #e9e4d8;
+  animation: apparition 2s ease-out both;
+}
+.finale__texte h2 {
+  margin: 0 0 24px;
+  font-family: "Orbitron", sans-serif;
+  font-size: clamp(1.6rem, 4vw, 2.6rem);
+  letter-spacing: 0.08em;
+  color: #eac431;
+}
+.finale__texte p {
+  margin: 0 0 1em;
+}
+@keyframes apparition {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Secousse de la page pendant l'explosion */
+.finale--secousse {
+  animation: secousse 0.6s ease-in-out 3;
+}
+@keyframes secousse {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-10px, 6px); }
+  40% { transform: translate(9px, -7px); }
+  60% { transform: translate(-7px, -5px); }
+  80% { transform: translate(8px, 6px); }
+}
+
+/* L'explosion : une couche plein écran par-dessus tout */
+.finale__explosion {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.finale__flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, #fff 0%, #ffd27a 35%, rgba(255, 120, 30, 0.6) 70%, transparent 100%);
+  animation: flash 1s ease-out forwards;
+}
+@keyframes flash {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.finale__onde {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  border: 6px solid #eac431;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: onde 1.2s ease-out forwards;
+}
+.finale__onde--2 {
+  border-color: #ff9f1c;
+  animation-delay: 0.2s;
+}
+@keyframes onde {
+  from { width: 0; height: 0; opacity: 1; }
+  to { width: 140vmax; height: 140vmax; opacity: 0; }
+}
+
+.finale__particule {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--taille);
+  height: var(--taille);
+  border-radius: 50%;
+  background: var(--couleur);
+  box-shadow: 0 0 12px var(--couleur);
+  animation: particule var(--duree) ease-out var(--delai) forwards;
+}
+@keyframes particule {
+  from { transform: translate(-50%, -50%) translate(0, 0) scale(1); opacity: 1; }
+  to { transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(0.2); opacity: 0; }
+}
+
+/* Pour les personnes qui ont désactivé les animations */
+@media (prefers-reduced-motion: reduce) {
+  .finale--secousse { animation: none; }
+  .finale__particule,
+  .finale__onde { display: none; }
+}

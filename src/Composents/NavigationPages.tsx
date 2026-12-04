@@ -5,13 +5,15 @@ import suivanteImg from "../assets/page_suivante.png";
 import "./NavigationPages.css";
 import labyrintheImg from "../assets/bouton-labyrinthe.png";
 import casinoImg from "../assets/bouton-casino.png";
+import cyberImg from "../assets/bouton_cyber.png";
 
-const ORDRE = ["/", "/2026", "/2027", "/2028", "/2031", "/2035", "/2033", "/2037", "/2040"];
+const ORDRE = ["/", "/2026", "/2027", "/2028", "/2031", "/2035", "/2033", "/2037", "/2040", "/PageFinale"];
 
 // Boutons du centre : ils apparaissent quand l'utilisateur a atteint la page "debloqueeA"
 const ACCES_SPECIAUX = [
   { path: "/pjeu", label: "Labyrinthe", image: labyrintheImg, debloqueeA: "/2027" },
   { path: "/hautbas", label: "Casino", image: casinoImg, debloqueeA: "/2033" },
+  { path: "/cyber", label: "Cyber", image: cyberImg, debloqueeA: "/" },
 ];
 
 interface NavigationPagesProps {

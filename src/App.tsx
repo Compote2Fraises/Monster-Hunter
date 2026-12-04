@@ -15,6 +15,7 @@ import SymbolTrail from "./Composents/SymbolTrail";
 import PageCyber from "./CyberEscapeChallenge/PageCyber";
 import PageFinalFlag from "./CyberEscapeChallenge/PageFinalFlag";
 import HautBas from "./Pages/HautBas";
+import Pfin from "./Pages/PageFinale";
 
 const SYMBOLS = ["福", "ㅊ", "力", "قوة", "☾", "✿", "§", "∞"];
 const COLORS = ["#e0e79a", "#e0e79a", "#e0e79a", "#e0e79a"];
@@ -43,6 +44,7 @@ function App() {
           <Route path="/2033" element={<P6 />} />
           <Route path="/2037" element={<P7 />} />
           <Route path="/2040" element={<P8 />} />
+          <Route path="/PageFinale" element={<Pfin/>} />
           <Route path="/hautbas" element={<HautBas />} />
           <Route path="/cyber" element={<PageCyber />} />
           <Route path="/final-flag" element={<PageFinalFlag />} />
