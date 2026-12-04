@@ -1,5 +1,4 @@
 // P1.tsx
-import { Link } from "react-router-dom";
 import Header from "./Header";
 import NavigationPages from "../Composents/NavigationPages";
 import SectionAnnee from "../Composents/SectionAnnee";

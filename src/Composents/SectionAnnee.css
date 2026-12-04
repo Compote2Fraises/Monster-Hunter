@@ -151,3 +151,7 @@
   }
   .section-annee .section-annee__annee { justify-self: start; }
 }
+
+@media (max-width: 760px) {
+  .section-annee { padding-bottom: 180px; }
+}
