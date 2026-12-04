@@ -2,6 +2,8 @@ import "./App.css";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { VisitedPagesProvider } from "./context/VisitedPagesContext";
 import PremierePage from "./Pages/PremierePage";
+import PageCyber from "./CyberEscapeChallenge/PageCyber";
+import PageFinalFlag from "./CyberEscapeChallenge/PageFinalFlag";
 import P1 from "./Pages/P1";
 import P2 from "./Pages/P2";
 import HautBas from "./Pages/HautBas";
@@ -42,6 +44,8 @@ function App() {
           <Route path="/p6" element={<P6 />} />
           <Route path="/p7" element={<P7 />} />
           <Route path="/p8" element={<P8 />} />
+          <Route path="/cyber" element={<PageCyber />} />
+          <Route path="/final-flag" element={<PageFinalFlag />} />
         </Routes>
       </VisitedPagesProvider>
     </Router>
