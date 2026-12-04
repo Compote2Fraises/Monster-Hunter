@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import "@fontsource/orbitron/700.css";
 import Header from "./Header";
 import NavigationPages from "../Composents/NavigationPages";
+
 /* ---------- Types ---------- */
 type PlayingCard = { v: number; suit: string; red: boolean };
 type Phase = "bet" | "result";
@@ -340,4 +341,5 @@ const css = `
 @media (prefers-reduced-motion:no-preference){
   .hb-bar span{transition:width .35s ease}
 }
+`;
 `;
