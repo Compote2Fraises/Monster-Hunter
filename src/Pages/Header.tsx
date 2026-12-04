@@ -36,7 +36,7 @@ function Header() {
             cursor: "pointer",
           }}
         >
-          Le musée du futur dans le passé mais en gros on regarde le passé de 2046 sauf qu'on est en 2026 donc le passé de 2046 c'est le futur de 2026 qui est maintenant mais sur le site c'est avant et on est dans le après
+          Le musée du futur
         </h1>
       </Link>
 
