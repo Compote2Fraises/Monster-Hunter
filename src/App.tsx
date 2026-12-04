@@ -44,6 +44,7 @@ function App() {
           <Route path="/p6" element={<P6 />} />
           <Route path="/p7" element={<P7 />} />
           <Route path="/p8" element={<P8 />} />
+          <Route path="/hautbas" element={<HautBas />} />
           <Route path="/cyber" element={<PageCyber />} />
           <Route path="/final-flag" element={<PageFinalFlag />} />
         </Routes>

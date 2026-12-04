@@ -1,16 +1,27 @@
 // P7.tsx
-import { Link } from "react-router-dom";
 import Header from "./Header";
 import NavigationPages from "../Composents/NavigationPages";
+import SectionAnnee from "../Composents/SectionAnnee";
+import photo2037 from "../assets/photo2037.jpeg";
 
 export default function P7() {
   return (
     <>
       <Header />
-      <main style={{ padding: "24px" }}>
-        <h2>Page 7</h2>
-        <p>Contenu de la page 7.</p>
-        <Link to="/p8">Page suivante</Link>
+      <main>
+        <SectionAnnee
+  annee={2037}
+  image={photo2037}
+  alt="Un sommeil réparateur"
+  auteur="Cilo L."
+  titre="Un sommeil réparateur"
+  disposition="photo-droite"
+  texte={[
+    "Un marché encadré permet désormais d'acheter ou de céder des heures de sommeil profond et réparateur. Ceux qui manquent de temps ou d'énergie y voient un moyen pratique de récupérer rapidement sans sacrifier leur rythme.",
+    "D'autres choisissent au contraire de ",
+  ]}
+
+/>
       </main>
       <NavigationPages />
     </>

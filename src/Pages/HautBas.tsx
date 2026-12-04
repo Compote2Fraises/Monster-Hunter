@@ -1,4 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
+import { useLocation } from "react-router-dom";
+import "@fontsource/orbitron/700.css";
+import Header from "./Header";
+import NavigationPages from "../Composents/NavigationPages";
 
 /* ---------- Types ---------- */
 type PlayingCard = { v: number; suit: string; red: boolean };
@@ -113,6 +117,8 @@ export default function HautBas({
   rescueBalance = 30,
   storageKey = "hautbas-balance",
 }: HautBasProps) {
+    const location = useLocation();
+    const pageDeDepart = (location.state as { from?: string } | null)?.from ?? "/";
   const [deck, setDeck] = useState<PlayingCard[]>(newDeck);
   const [idx, setIdx] = useState(0); // index de la carte visible
   const [balance, setBalance] = useState<number>(() => loadBalance(storageKey, startBalance));
@@ -199,6 +205,9 @@ export default function HautBas({
   }
 
   return (
+    <>
+    <Header />
+    <main style={{ padding: "28px 18px 180px" }}>
     <div className="hb">
       <style>{css}</style>
 
@@ -278,6 +287,9 @@ export default function HautBas({
       )}
 
     </div>
+    </main>
+    <NavigationPages precedent={pageDeDepart} suivant={null} />
+    </>
   );
 }
 
@@ -330,3 +342,4 @@ const css = `
   .hb-bar span{transition:width .35s ease}
 }
 `;
+
