@@ -1,9 +1,16 @@
-function P1() {
+// P1.tsx
+import { Link } from "react-router-dom";
+import Header from "./Header";
+
+export default function P1() {
   return (
-    <div className="container">
-      <h1>Page 1</h1>
-      <p>This is the content of Page 1.</p>
-    </div>
+    <>
+      <Header />
+      <main style={{ padding: "24px" }}>
+        <h2>Page 1</h2>
+        <p>Contenu de la page 1.</p>
+        <Link to="/p2">Page suivante</Link>
+      </main>
+    </>
   );
 }
-export default P1;
