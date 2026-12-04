@@ -4,6 +4,7 @@ import { VisitedPagesProvider } from "./context/VisitedPagesContext";
 import PremierePage from "./Pages/PremierePage";
 import P1 from "./Pages/P1";
 import P2 from "./Pages/P2";
+import PJeu from "./Pages/PJeu";
 import P3 from "./Pages/P3";
 import P4 from "./Pages/P4";
 import P5 from "./Pages/P5";
@@ -30,6 +31,7 @@ function App() {
       <VisitedPagesProvider>
         <Routes>
           <Route path="/" element={<PremierePage />} />
+          <Route path="/pjeu" element={<PJeu />} />
           <Route path="/p1" element={<P1 />} />
           <Route path="/p2" element={<P2 />} />
           <Route path="/p3" element={<P3 />} />
