@@ -133,6 +133,9 @@
   max-width: 70ch;
   justify-self: center;
 }
+.section-annee:has(+ .bouton-jeu) {
+  padding-bottom: 32px;
+}
 
 /* Petit écran : tout s'empile (doit rester en dernier) */
 @media (max-width: 800px) {

@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import astronautSpritesheet from "../assets/perso.png";
 import backgroundMusic from "../assets/musicSpace.mp3";
 import mapTmxRaw from "../assets/Map.tmx?raw";
+import { useLocation } from "react-router-dom";
+import "@fontsource/orbitron/700.css";
+import Header from "./Header";
+import NavigationPages from "../Composents/NavigationPages";
 
 type Direction = "down" | "left" | "right" | "up";
 type GameStatus = "menu" | "playing" | "dead" | "won";
@@ -508,6 +512,8 @@ export function GamePage() {
   const elapsedSecondsRef = useRef(0);
   const openDoorsRef = useRef(0);
   const runCounterRef = useRef(0);
+  const location = useLocation();
+  const pageDeDepart = (location.state as { from?: string } | null)?.from ?? "/";
 
   const [gameStatus, setGameStatus] = useState<GameStatus>("menu");
   const [isMuted, setIsMuted] = useState(false);
@@ -1177,13 +1183,15 @@ export function GamePage() {
   };
 
   return (
+    <>
+    <Header />
     <main
       style={{
-        minHeight: "100vh",
+        minHeight: "calc(100vh - 70px)",
         background:
-          "radial-gradient(circle at top, rgba(56, 189, 248, 0.14), transparent 45%), linear-gradient(180deg, #060913 0%, #0b1222 100%)",
+          "radial-gradient(ellipse at 50% 15%, rgba(255, 255, 255, 0.07), transparent 65%)",
         color: "#f8fafc",
-        padding: "28px 18px 44px",
+        padding: "28px 18px 130px",
         fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
       }}
     >
@@ -1351,9 +1359,18 @@ export function GamePage() {
               >
                 Briefing de mission
               </span>
-              <h2 style={{ margin: 0, fontSize: "1.9rem", fontWeight: 800 }}>
-                Musee du Futur
-              </h2>
+              <h2
+  style={{
+    margin: 0,
+    fontSize: "2rem",
+    fontFamily: "'Orbitron', sans-serif",
+    fontWeight: 700,
+    letterSpacing: "0.06em",
+    color: "#eac431",
+  }}
+>
+  Musee du Futur
+</h2>
               <p
                 style={{
                   margin: 0,
@@ -1594,6 +1611,8 @@ export function GamePage() {
         </section>
       </div>
     </main>
+    <NavigationPages precedent={pageDeDepart} suivant={null} />
+  </>
   );
 }
 

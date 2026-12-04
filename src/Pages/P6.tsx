@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import Header from "./Header";
 import NavigationPages from "../Composents/NavigationPages";
 import SectionAnnee from "../Composents/SectionAnnee";
-import photo2035 from "../assets/photo1.jpg";
+import photo2035 from "../assets/photo2035.jpeg";
 
 export default function P2() {
   return (
