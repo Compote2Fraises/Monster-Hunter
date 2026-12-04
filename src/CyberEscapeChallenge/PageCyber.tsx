@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "./cyber.css";
+import Header from "../Pages/Header";
+import NavigationPages from "../Composents/NavigationPages";
 
 export function PageCyber() {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -41,6 +43,9 @@ export function PageCyber() {
   };
 
   return (
+    <>
+    <Header />
+    <main>
     <div ref={containerRef} className="cyber-wrapper">
       <div className="cyber-card">
         <Link to="/" className="cyber-back">
@@ -67,8 +72,15 @@ export function PageCyber() {
         </form>
 
         {errorMsg && <p className="cyber-error">{errorMsg}</p>}
+        
       </div>
+      
     </div>
+    
+    </main>
+    <NavigationPages />
+    
+    </>
   );
 }
 

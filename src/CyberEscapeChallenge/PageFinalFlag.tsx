@@ -1,9 +1,14 @@
 import { Link } from "react-router-dom";
 import rickrollVideo from "../assets/rickroll.mp4";
 import "./cyber.css";
+import Header from "../Pages/Header";
+import NavigationPages from "../Composents/NavigationPages";
 
 export function PageFinalFlag() {
   return (
+    <>
+    <Header />
+    <main>
     <div className="cyber-wrapper">
       <div className="cyber-card">
         <div style={{ textAlign: "left" }}>
@@ -28,6 +33,8 @@ export function PageFinalFlag() {
         </video>
       </div>
     </div>
+    </main>
+    </>
   );
 }
 
