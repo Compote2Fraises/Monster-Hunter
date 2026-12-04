@@ -4,6 +4,14 @@ import backgroundMusic from "../assets/musicSpace.mp3";
 import mapTmxRaw from "../assets/Map.tmx?raw";
 
 type Direction = "down" | "left" | "right" | "up";
+type GameStatus = "menu" | "playing" | "dead" | "won";
+
+type SessionRunEntry = {
+  id: number;
+  score: number;
+  timeSeconds: number;
+  doorsOpened: number;
+};
 
 type CollisionRect = {
   x: number;
@@ -24,14 +32,19 @@ type DoorZone = {
 };
 
 type DoorEffectType =
+  | "win_earth"
+  | "kill"
   | "invert_controls"
   | "flip_top_bottom"
   | "flip_left_right"
-  | "sound_variation"
   | "teleport"
   | "lose_points"
+  | "bonus_points"
   | "upside_down_player"
   | "moonwalk"
+  | "speed_boost"
+  | "slow_motion"
+  | "screen_shake"
   | "none";
 
 type DoorOutcome = {
@@ -65,29 +78,35 @@ const DIRECTION_ROW_INDEX: Record<Direction, number> = {
 
 const BASE_VOLUME = 0.25;
 const BASE_PLAYBACK_RATE = 1.0;
+const BASE_SPEED = 180;
 
 const DOOR_EFFECT_POOL: DoorOutcome[] = [
   ...Array.from({ length: 3 }, () => ({
+    effect: "win_earth" as const,
+    pointDelta: 5,
+    label: "Portail trouve : retour sur Terre (+5 pts)",
+  })),
+  {
+    effect: "kill",
+    label: "Porte piegee : tu es mort",
+  },
+  ...Array.from({ length: 4 }, () => ({
     effect: "invert_controls" as const,
-    label: "Contrôles inversés (gauche ↔ droite)",
-  })),
-  {
-    effect: "flip_top_bottom",
-    label: "Écran inversé (haut ↔ bas)",
-  },
-  {
-    effect: "flip_left_right",
-    label: "Écran inversé (droite ↔ gauche)",
-  },
-  ...Array.from({ length: 3 }, () => ({
-    effect: "sound_variation" as const,
-    label: "Variation sonore",
+    label: "Controles inverses (gauche <-> droite)",
   })),
   ...Array.from({ length: 2 }, () => ({
+    effect: "flip_top_bottom" as const,
+    label: "Ecran inverse (haut <-> bas)",
+  })),
+  ...Array.from({ length: 2 }, () => ({
+    effect: "flip_left_right" as const,
+    label: "Ecran inverse (droite <-> gauche)",
+  })),
+  ...Array.from({ length: 4 }, () => ({
     effect: "teleport" as const,
-    label: "Téléportation",
+    label: "Teleportation",
   })),
-  ...Array.from({ length: 2 }, () => ({
+  ...Array.from({ length: 3 }, () => ({
     effect: "lose_points" as const,
     pointDelta: -1,
     label: "-1 point",
@@ -102,23 +121,61 @@ const DOOR_EFFECT_POOL: DoorOutcome[] = [
     pointDelta: -3,
     label: "-3 points",
   },
-  ...Array.from({ length: 2 }, () => ({
-    effect: "upside_down_player" as const,
-    label: "Personnage retourné",
+  ...Array.from({ length: 3 }, () => ({
+    effect: "bonus_points" as const,
+    pointDelta: 2,
+    label: "+2 points bonus",
   })),
-  ...Array.from({ length: 2 }, () => ({
+  ...Array.from({ length: 3 }, () => ({
+    effect: "upside_down_player" as const,
+    label: "Personnage retourne",
+  })),
+  ...Array.from({ length: 3 }, () => ({
     effect: "moonwalk" as const,
     label: "Moonwalk",
   })),
-  ...Array.from({ length: 10 }, () => ({
+  ...Array.from({ length: 3 }, () => ({
+    effect: "speed_boost" as const,
+    label: "Mode turbo (vitesse x1.5)",
+  })),
+  ...Array.from({ length: 3 }, () => ({
+    effect: "slow_motion" as const,
+    label: "Gravite lourde (vitesse x0.6)",
+  })),
+  ...Array.from({ length: 3 }, () => ({
+    effect: "screen_shake" as const,
+    label: "Secousse de la station",
+  })),
+  ...Array.from({ length: 4 }, () => ({
     effect: "none" as const,
     label: "Porte sans action",
   })),
 ];
 
-function drawRandomDoorOutcome(): DoorOutcome {
-  const index = Math.floor(Math.random() * DOOR_EFFECT_POOL.length);
-  return DOOR_EFFECT_POOL[index];
+function drawRandomDoorOutcome(remainingDoorsAfterOpen: number, totalDoors: number): DoorOutcome {
+  if (remainingDoorsAfterOpen <= 0) {
+    return {
+      effect: "win_earth",
+      pointDelta: 5,
+      label: "Portail trouve : retour sur Terre (+5 pts)",
+    };
+  }
+
+  const openedRatio = totalDoors > 0 ? (totalDoors - remainingDoorsAfterOpen) / totalDoors : 0;
+  const allowWin = remainingDoorsAfterOpen <= 2 || openedRatio >= 0.4;
+
+  const eligiblePool = DOOR_EFFECT_POOL.filter((item) =>
+    item.effect === "win_earth" ? allowWin : true
+  );
+
+  const index = Math.floor(Math.random() * eligiblePool.length);
+  return eligiblePool[index];
+}
+
+function formatTimer(totalSeconds: number): string {
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
 const FALLBACK_DOORS: Array<{ id: string; x: number; y: number; w: number; h: number }> = [
@@ -350,7 +407,7 @@ function parseTmxMap(xmlString: string): {
       try {
         layers.push({ name, width, height, gids: parseUncompressedBase64Gids(rawContent) });
       } catch {
-        // Ignoré si le décodage échoue
+        // Ignore si le decodage echoue
       }
     }
   });
@@ -416,9 +473,25 @@ function parseTmxMap(xmlString: string): {
     });
   }
 
+  const dedupedDoors: DoorZone[] = [];
+  for (const candidate of doors) {
+    const cCenterX = candidate.x + candidate.width / 2;
+    const cCenterY = candidate.y + candidate.height / 2;
+
+    const existing = dedupedDoors.find((existingDoor) => {
+      const eCenterX = existingDoor.x + existingDoor.width / 2;
+      const eCenterY = existingDoor.y + existingDoor.height / 2;
+      return Math.hypot(cCenterX - eCenterX, cCenterY - eCenterY) < 16;
+    });
+
+    if (!existing) {
+      dedupedDoors.push(candidate);
+    }
+  }
+
   return {
     rects,
-    doors,
+    doors: dedupedDoors,
     tilesets,
     layers,
     worldWidth,
@@ -430,10 +503,26 @@ function parseTmxMap(xmlString: string): {
 export function GamePage() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const startOrResetGameRef = useRef<(() => void) | null>(null);
+  const scoreRef = useRef(0);
+  const elapsedSecondsRef = useRef(0);
+  const openDoorsRef = useRef(0);
+  const runCounterRef = useRef(0);
+
+  const [gameStatus, setGameStatus] = useState<GameStatus>("menu");
   const [isMuted, setIsMuted] = useState(false);
   const [score, setScore] = useState(0);
+  const [sessionRuns, setSessionRuns] = useState<SessionRunEntry[]>([]);
   const [openDoorsCount, setOpenDoorsCount] = useState(0);
+  const [remainingDoorsCount, setRemainingDoorsCount] = useState(0);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [lastEventText, setLastEventText] = useState<string | null>(null);
+
+  scoreRef.current = score;
+  elapsedSecondsRef.current = elapsedSeconds;
+  openDoorsRef.current = openDoorsCount;
+
+  const bestRun = sessionRuns[0] ?? null;
 
   useEffect(() => {
     const audio = new Audio(backgroundMusic);
@@ -454,6 +543,18 @@ export function GamePage() {
   }, [isMuted]);
 
   useEffect(() => {
+    if (gameStatus !== "playing") return;
+
+    const intervalId = window.setInterval(() => {
+      setElapsedSeconds((prev) => prev + 1);
+    }, 1000);
+
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, [gameStatus]);
+
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -469,7 +570,15 @@ export function GamePage() {
       tileSize,
     } = parseTmxMap(mapTmxRaw);
 
-    setOpenDoorsCount(doors.filter((d) => d.isOpen).length);
+    const syncDoorCounters = () => {
+      const opened = doors.filter((d) => d.alreadyOpened).length;
+      const remaining = Math.max(0, doors.length - opened);
+      setOpenDoorsCount(opened);
+      setRemainingDoorsCount(remaining);
+      return { opened, remaining, total: doors.length };
+    };
+
+    syncDoorCounters();
 
     for (const ts of tilesets) {
       if (!ts.imageSrc) continue;
@@ -540,18 +649,21 @@ export function GamePage() {
     let direction: Direction = "down";
     let frameIndex = 0;
     let animationTimer = 0;
+    let currentStatus: GameStatus = "menu";
 
     let invertControlsActive = false;
     let flipTopBottomActive = false;
     let flipLeftRightActive = false;
     let upsideDownPlayerActive = false;
     let moonwalkActive = false;
+    let speedMultiplier = 1.0;
+    let shakeTimer = 0;
 
     const player = {
       x: 1.5 * tileSize,
       y: 1.5 * tileSize,
       size: 24,
-      speed: 180,
+      speed: BASE_SPEED,
     };
 
     const keys = new Set<string>();
@@ -590,8 +702,13 @@ export function GamePage() {
 
     const findNearbyDoor = (): DoorZone | null => {
       const margin = 28;
-      let closest: DoorZone | null = null;
-      let bestDist = Infinity;
+      let closestUnopened: DoorZone | null = null;
+      let bestUnopenedDist = Infinity;
+      let closestAny: DoorZone | null = null;
+      let bestAnyDist = Infinity;
+
+      const playerCenterX = player.x + player.size / 2;
+      const playerCenterY = player.y + player.size / 2;
 
       for (const door of doors) {
         const near = rectsOverlap(
@@ -608,14 +725,20 @@ export function GamePage() {
         if (!near) continue;
         const cx = door.x + door.width / 2;
         const cy = door.y + door.height / 2;
-        const dist = Math.hypot(cx - (player.x + player.size / 2), cy - (player.y + player.size / 2));
-        if (dist < bestDist) {
-          bestDist = dist;
-          closest = door;
+        const dist = Math.hypot(cx - playerCenterX, cy - playerCenterY);
+
+        if (dist < bestAnyDist) {
+          bestAnyDist = dist;
+          closestAny = door;
+        }
+
+        if (!door.alreadyOpened && dist < bestUnopenedDist) {
+          bestUnopenedDist = dist;
+          closestUnopened = door;
         }
       }
 
-      return closest;
+      return closestUnopened ?? closestAny;
     };
 
     const teleportPlayerRandomly = () => {
@@ -638,6 +761,8 @@ export function GamePage() {
       flipLeftRightActive = false;
       upsideDownPlayerActive = false;
       moonwalkActive = false;
+      speedMultiplier = 1.0;
+      shakeTimer = 0;
 
       if (audioRef.current) {
         audioRef.current.volume = BASE_VOLUME;
@@ -645,29 +770,71 @@ export function GamePage() {
       }
     };
 
-    const applySoundVariation = () => {
-      const audio = audioRef.current;
-      if (!audio) return;
-      const volumes = [0.08, 0.25, 0.55];
-      const rates = [0.85, 1.0, 1.2];
-      audio.volume = volumes[Math.floor(Math.random() * volumes.length)];
-      audio.playbackRate = rates[Math.floor(Math.random() * rates.length)];
+    const triggerDeath = () => {
+      currentStatus = "dead";
+      keys.clear();
+      resetAllDoorEffects();
+      setGameStatus("dead");
+      setLastEventText("Porte piegee : tu es mort.");
+    };
+
+    const triggerWin = (bonus = 5, doorsOpenedNow = openDoorsRef.current) => {
+      currentStatus = "won";
+      keys.clear();
+      resetAllDoorEffects();
+
+      const finalScore = scoreRef.current + bonus;
+      const finalTime = elapsedSecondsRef.current;
+
+      setScore(finalScore);
+
+      runCounterRef.current += 1;
+      const newEntry: SessionRunEntry = {
+        id: runCounterRef.current,
+        score: finalScore,
+        timeSeconds: finalTime,
+        doorsOpened: doorsOpenedNow,
+      };
+
+      setSessionRuns((prev) =>
+        [...prev, newEntry]
+          .sort((a, b) => {
+            if (b.score !== a.score) return b.score - a.score;
+            return a.timeSeconds - b.timeSeconds;
+          })
+          .slice(0, 5)
+      );
+
+      setGameStatus("won");
+      setLastEventText("Bravo t'as finis tu es de retour sur terre");
     };
 
     const openDoorOnceAndTriggerEffect = (door: DoorZone) => {
+      if (currentStatus !== "playing") return;
+
       if (door.alreadyOpened) {
-        setLastEventText(`${door.name} est déjà ouverte`);
+        setLastEventText("Porte deja ouverte");
         return;
       }
 
       door.isOpen = true;
       door.alreadyOpened = true;
-      setOpenDoorsCount(doors.filter((d) => d.isOpen).length);
+      const { opened, remaining, total } = syncDoorCounters();
 
       resetAllDoorEffects();
-      setScore((prev) => prev + 1);
+      const outcome = drawRandomDoorOutcome(remaining, total);
 
-      const outcome = drawRandomDoorOutcome();
+      if (outcome.effect === "kill" && remaining > 0) {
+        triggerDeath();
+        return;
+      }
+
+      if (outcome.effect === "win_earth" || remaining === 0) {
+        triggerWin(outcome.pointDelta ?? 5, opened);
+        return;
+      }
+
+      setScore((prev) => prev + 1);
 
       switch (outcome.effect) {
         case "invert_controls":
@@ -679,14 +846,14 @@ export function GamePage() {
         case "flip_left_right":
           flipLeftRightActive = true;
           break;
-        case "sound_variation":
-          applySoundVariation();
-          break;
         case "teleport":
           teleportPlayerRandomly();
           break;
         case "lose_points":
           setScore((prev) => prev + (outcome.pointDelta ?? -1));
+          break;
+        case "bonus_points":
+          setScore((prev) => prev + (outcome.pointDelta ?? 2));
           break;
         case "upside_down_player":
           upsideDownPlayerActive = true;
@@ -694,17 +861,54 @@ export function GamePage() {
         case "moonwalk":
           moonwalkActive = true;
           break;
+        case "speed_boost":
+          speedMultiplier = 1.5;
+          break;
+        case "slow_motion":
+          speedMultiplier = 0.6;
+          break;
+        case "screen_shake":
+          shakeTimer = 0.65;
+          break;
         case "none":
           break;
       }
 
-      setLastEventText(`${door.name} ouverte → +1 pt • ${outcome.label}`);
+      setLastEventText(`Porte ouverte -> +1 pt • ${outcome.label}`);
+    };
+
+    startOrResetGameRef.current = () => {
+      for (const door of doors) {
+        door.isOpen = false;
+        door.alreadyOpened = false;
+      }
+
+      player.x = 1.5 * tileSize;
+      player.y = 1.5 * tileSize;
+      direction = "down";
+      frameIndex = 0;
+      animationTimer = 0;
+      keys.clear();
+      resetAllDoorEffects();
+
+      if (audioRef.current && audioRef.current.paused) {
+        audioRef.current.play().catch(() => {});
+      }
+
+      currentStatus = "playing";
+      setGameStatus("playing");
+      setScore(0);
+      setElapsedSeconds(0);
+      setLastEventText(null);
+      syncDoorCounters();
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(e.key)) {
         e.preventDefault();
       }
+
+      if (currentStatus !== "playing") return;
 
       if (audioRef.current && audioRef.current.paused) {
         audioRef.current.play().catch(() => {});
@@ -718,7 +922,7 @@ export function GamePage() {
         if (nearbyDoor) {
           openDoorOnceAndTriggerEffect(nearbyDoor);
         } else {
-          setLastEventText("Aucune porte à proximité (appuie sur E près d'une porte)");
+          setLastEventText("Aucune porte a proximite (appuie sur E pres d'une porte)");
         }
       }
     };
@@ -741,13 +945,19 @@ export function GamePage() {
       const dt = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
 
+      if (shakeTimer > 0) {
+        shakeTimer = Math.max(0, shakeTimer - dt);
+      }
+
       let dx = 0;
       let dy = 0;
 
-      if (keys.has("arrowleft") || keys.has("q") || keys.has("a")) dx -= 1;
-      if (keys.has("arrowright") || keys.has("d")) dx += 1;
-      if (keys.has("arrowup") || keys.has("z") || keys.has("w")) dy -= 1;
-      if (keys.has("arrowdown") || keys.has("s")) dy += 1;
+      if (currentStatus === "playing") {
+        if (keys.has("arrowleft") || keys.has("q") || keys.has("a")) dx -= 1;
+        if (keys.has("arrowright") || keys.has("d")) dx += 1;
+        if (keys.has("arrowup") || keys.has("z") || keys.has("w")) dy -= 1;
+        if (keys.has("arrowdown") || keys.has("s")) dy += 1;
+      }
 
       if (invertControlsActive) {
         dx = -dx;
@@ -765,8 +975,9 @@ export function GamePage() {
         }
 
         const len = Math.hypot(dx, dy);
-        const stepX = (dx / len) * player.speed * dt;
-        const stepY = (dy / len) * player.speed * dt;
+        const currentSpeed = player.speed * speedMultiplier;
+        const stepX = (dx / len) * currentSpeed * dt;
+        const stepY = (dy / len) * currentSpeed * dt;
 
         if (!hitsCollision(player.x + stepX, player.y, player.size)) {
           player.x += stepX;
@@ -797,10 +1008,13 @@ export function GamePage() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       ctx.save();
+      const shakeOffsetX = shakeTimer > 0 ? (Math.random() - 0.5) * 10 : 0;
+      const shakeOffsetY = shakeTimer > 0 ? (Math.random() - 0.5) * 10 : 0;
+
       const scaleX = flipLeftRightActive ? -ZOOM : ZOOM;
       const scaleY = flipTopBottomActive ? -ZOOM : ZOOM;
-      const translateX = flipLeftRightActive ? canvas.width : 0;
-      const translateY = flipTopBottomActive ? canvas.height : 0;
+      const translateX = (flipLeftRightActive ? canvas.width : 0) + shakeOffsetX;
+      const translateY = (flipTopBottomActive ? canvas.height : 0) + shakeOffsetY;
       ctx.translate(translateX, translateY);
       ctx.scale(scaleX, scaleY);
       ctx.imageSmoothingEnabled = false;
@@ -907,17 +1121,19 @@ export function GamePage() {
         ctx.fillRect(player.x - camX, player.y - camY, player.size, player.size);
       }
 
-      const nearby = findNearbyDoor();
-      if (nearby && !nearby.alreadyOpened) {
-        const promptX = nearby.x + nearby.width / 2 - camX;
-        const promptY = nearby.y - 6 - camY;
-        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-        ctx.fillRect(promptX - 9, promptY - 11, 18, 13);
-        ctx.fillStyle = "#fde047";
-        ctx.font = "bold 10px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("E", promptX, promptY - 1);
-        ctx.textAlign = "start";
+      if (currentStatus === "playing") {
+        const nearby = findNearbyDoor();
+        if (nearby && !nearby.alreadyOpened) {
+          const promptX = nearby.x + nearby.width / 2 - camX;
+          const promptY = nearby.y - 6 - camY;
+          ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+          ctx.fillRect(promptX - 9, promptY - 11, 18, 13);
+          ctx.fillStyle = "#fde047";
+          ctx.font = "bold 10px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("E", promptX, promptY - 1);
+          ctx.textAlign = "start";
+        }
       }
 
       ctx.restore();
@@ -931,51 +1147,452 @@ export function GamePage() {
       cancelAnimationFrame(rafId);
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("keyup", handleKeyUp);
+      startOrResetGameRef.current = null;
     };
   }, []);
 
+  const statCardStyle: React.CSSProperties = {
+    background: "rgba(15, 23, 42, 0.82)",
+    border: "1px solid rgba(148, 163, 184, 0.22)",
+    borderRadius: "10px",
+    padding: "8px 14px",
+    display: "flex",
+    flexDirection: "column",
+    gap: "2px",
+    minWidth: "104px",
+  };
+
+  const statLabelStyle: React.CSSProperties = {
+    fontSize: "0.72rem",
+    textTransform: "uppercase",
+    letterSpacing: "0.06em",
+    color: "#94a3b8",
+  };
+
+  const statValueStyle: React.CSSProperties = {
+    fontSize: "1rem",
+    fontWeight: 700,
+    color: "#f8fafc",
+    fontVariantNumeric: "tabular-nums",
+  };
+
   return (
-    <main>
-      <h1 style={{ textAlign: "center" }}>Musée du Futur</h1>
-      <div
-        style={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          gap: "12px",
-          marginBottom: "12px",
-          flexWrap: "wrap",
-        }}
-      >
-        <button
-          type="button"
-          onClick={() => {
-            if (audioRef.current && audioRef.current.paused) {
-              audioRef.current.play().catch(() => {});
-            }
-            setIsMuted((prev) => !prev);
+    <main
+      style={{
+        minHeight: "100vh",
+        background:
+          "radial-gradient(circle at top, rgba(56, 189, 248, 0.14), transparent 45%), linear-gradient(180deg, #060913 0%, #0b1222 100%)",
+        color: "#f8fafc",
+        padding: "28px 18px 44px",
+        fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      }}
+    >
+      <div style={{ maxWidth: "860px", margin: "0 auto" }}>
+        <header
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "12px",
+            marginBottom: "18px",
           }}
         >
-          {isMuted ? "🔇 Musique coupée" : "🔊 Musique active"}
-        </button>
-        <span>Portes ouvertes : {openDoorsCount}</span>
-        <span>Score : {score}</span>
-        {lastEventText && <span>• {lastEventText}</span>}
+          <div>
+            <div
+              style={{
+                fontSize: "0.75rem",
+                textTransform: "uppercase",
+                letterSpacing: "0.12em",
+                color: "#38bdf8",
+                fontWeight: 700,
+                marginBottom: "4px",
+              }}
+            >
+              Station orbitale • Exploration
+            </div>
+            <h1
+              style={{
+                margin: 0,
+                fontSize: "2rem",
+                fontWeight: 800,
+                letterSpacing: "-0.02em",
+                color: "#f8fafc",
+              }}
+            >
+              Musee du Futur
+            </h1>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (audioRef.current && audioRef.current.paused) {
+                audioRef.current.play().catch(() => {});
+              }
+              setIsMuted((prev) => !prev);
+            }}
+            style={{
+              padding: "9px 16px",
+              borderRadius: "10px",
+              border: "1px solid rgba(148, 163, 184, 0.3)",
+              background: isMuted ? "rgba(30, 41, 59, 0.75)" : "rgba(56, 189, 248, 0.14)",
+              color: isMuted ? "#cbd5e1" : "#7dd3fc",
+              fontWeight: 600,
+              fontSize: "0.88rem",
+              cursor: "pointer",
+            }}
+          >
+            {isMuted ? "Musique coupee" : "Musique active"}
+          </button>
+        </header>
+
+        <section
+          aria-label="Statistiques de la partie"
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "10px",
+            marginBottom: "12px",
+          }}
+        >
+          <div style={statCardStyle}>
+            <span style={statLabelStyle}>Temps</span>
+            <span style={statValueStyle}>{formatTimer(elapsedSeconds)}</span>
+          </div>
+          <div style={statCardStyle}>
+            <span style={statLabelStyle}>Portes ouvertes</span>
+            <span style={statValueStyle}>{openDoorsCount}</span>
+          </div>
+          <div style={statCardStyle}>
+            <span style={statLabelStyle}>Restantes</span>
+            <span style={statValueStyle}>{remainingDoorsCount}</span>
+          </div>
+          <div style={statCardStyle}>
+            <span style={statLabelStyle}>Score</span>
+            <span style={{ ...statValueStyle, color: "#38bdf8" }}>{score}</span>
+          </div>
+          <div style={{ ...statCardStyle, flex: "1 1 170px" }}>
+            <span style={statLabelStyle}>Record session</span>
+            <span style={{ ...statValueStyle, color: "#4ade80" }}>
+              {bestRun ? `${bestRun.score} pts • ${formatTimer(bestRun.timeSeconds)}` : "--"}
+            </span>
+          </div>
+        </section>
+
+        <div
+          style={{
+            minHeight: "38px",
+            marginBottom: "14px",
+            padding: "8px 14px",
+            borderRadius: "10px",
+            background: "rgba(15, 23, 42, 0.7)",
+            border: "1px solid rgba(56, 189, 248, 0.2)",
+            color: lastEventText ? "#e2e8f0" : "#64748b",
+            fontSize: "0.9rem",
+            display: "flex",
+            alignItems: "center",
+          }}
+        >
+          {lastEventText
+            ? `Dernier evenement : ${lastEventText}`
+            : "Utilise ZQSD ou les fleches pour te deplacer et E pres d'une porte."}
+        </div>
+
+        <div
+          style={{
+            position: "relative",
+            width: "100%",
+            maxWidth: "800px",
+            aspectRatio: "800 / 500",
+            margin: "0 auto",
+            borderRadius: "14px",
+            overflow: "hidden",
+            boxShadow: "0 20px 50px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(56, 189, 248, 0.35)",
+          }}
+        >
+          <canvas
+            ref={canvasRef}
+            width={800}
+            height={500}
+            style={{
+              width: "100%",
+              height: "100%",
+              backgroundColor: "#0f172a",
+              display: "block",
+            }}
+          />
+
+          {gameStatus === "menu" && (
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                background: "rgba(6, 11, 25, 0.9)",
+                backdropFilter: "blur(6px)",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "center",
+                alignItems: "center",
+                gap: "16px",
+                color: "#f8fafc",
+                textAlign: "center",
+                padding: "28px",
+              }}
+            >
+              <span
+                style={{
+                  fontSize: "0.75rem",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.14em",
+                  color: "#38bdf8",
+                  fontWeight: 700,
+                }}
+              >
+                Briefing de mission
+              </span>
+              <h2 style={{ margin: 0, fontSize: "1.9rem", fontWeight: 800 }}>
+                Musee du Futur
+              </h2>
+              <p
+                style={{
+                  margin: 0,
+                  maxWidth: "470px",
+                  lineHeight: 1.6,
+                  color: "#cbd5e1",
+                  fontSize: "0.96rem",
+                }}
+              >
+                Deplace-toi avec <strong>Z Q S D</strong> ou les <strong>fleches</strong> et appuie
+                sur <strong>E</strong> pour ouvrir les portes. Chaque porte declenche un effet
+                aleatoire : trouve la porte qui te ramene sur Terre avant de tomber sur une porte
+                piegee.
+              </p>
+              {bestRun && (
+                <div
+                  style={{
+                    padding: "6px 14px",
+                    borderRadius: "999px",
+                    background: "rgba(74, 222, 128, 0.14)",
+                    border: "1px solid rgba(74, 222, 128, 0.35)",
+                    color: "#86efac",
+                    fontSize: "0.85rem",
+                    fontWeight: 600,
+                  }}
+                >
+                  Meilleur score de la session : {bestRun.score} pts en{" "}
+                  {formatTimer(bestRun.timeSeconds)}
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => startOrResetGameRef.current?.()}
+                style={{
+                  marginTop: "4px",
+                  padding: "12px 26px",
+                  fontSize: "1rem",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  borderRadius: "10px",
+                  border: "none",
+                  background: "linear-gradient(135deg, #38bdf8, #0284c7)",
+                  color: "#060913",
+                  boxShadow: "0 8px 24px rgba(56, 189, 248, 0.3)",
+                }}
+              >
+                Commencer la partie
+              </button>
+            </div>
+          )}
+
+          {gameStatus === "dead" && (
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                background: "rgba(38, 8, 12, 0.92)",
+                backdropFilter: "blur(6px)",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "center",
+                alignItems: "center",
+                gap: "14px",
+                color: "#fef2f2",
+                textAlign: "center",
+                padding: "28px",
+              }}
+            >
+              <span
+                style={{
+                  fontSize: "0.75rem",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.14em",
+                  color: "#fca5a5",
+                  fontWeight: 700,
+                }}
+              >
+                Signal perdu
+              </span>
+              <h2 style={{ margin: 0, fontSize: "1.9rem", fontWeight: 800, color: "#f87171" }}>
+                Tu es mort
+              </h2>
+              <p style={{ margin: 0, color: "#fecaca", maxWidth: "420px", lineHeight: 1.5 }}>
+                Tu es tombe sur une porte piegee apres{" "}
+                <strong>{formatTimer(elapsedSeconds)}</strong> avec un score de{" "}
+                <strong>{score}</strong>.
+              </p>
+              <button
+                type="button"
+                onClick={() => startOrResetGameRef.current?.()}
+                style={{
+                  marginTop: "6px",
+                  padding: "12px 26px",
+                  fontSize: "1rem",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  borderRadius: "10px",
+                  border: "none",
+                  background: "#f87171",
+                  color: "#1f070a",
+                }}
+              >
+                Relancer la partie
+              </button>
+            </div>
+          )}
+
+          {gameStatus === "won" && (
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                background: "rgba(6, 15, 24, 0.92)",
+                backdropFilter: "blur(6px)",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "center",
+                alignItems: "center",
+                gap: "14px",
+                color: "#f8fafc",
+                textAlign: "center",
+                padding: "28px",
+              }}
+            >
+              <span
+                style={{
+                  fontSize: "0.75rem",
+                  textTransform: "uppercase",
+                  letterSpacing: "0.14em",
+                  color: "#4ade80",
+                  fontWeight: 700,
+                }}
+              >
+                Extraction reussie
+              </span>
+              <h2 style={{ margin: 0, fontSize: "1.65rem", fontWeight: 800, color: "#4ade80" }}>
+                Bravo t&apos;as finis tu es de retour sur terre
+              </h2>
+              <p style={{ margin: 0, color: "#e2e8f0" }}>
+                Temps : <strong>{formatTimer(elapsedSeconds)}</strong> • Score :{" "}
+                <strong>{score}</strong> • Portes ouvertes : <strong>{openDoorsCount}</strong>
+              </p>
+              <button
+                type="button"
+                onClick={() => startOrResetGameRef.current?.()}
+                style={{
+                  marginTop: "6px",
+                  padding: "12px 26px",
+                  fontSize: "1rem",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  borderRadius: "10px",
+                  border: "none",
+                  background: "#4ade80",
+                  color: "#052e16",
+                }}
+              >
+                Rejouer
+              </button>
+            </div>
+          )}
+        </div>
+
+        <section
+          aria-label="Classement de session"
+          style={{
+            maxWidth: "800px",
+            margin: "20px auto 0",
+            background: "rgba(15, 23, 42, 0.78)",
+            border: "1px solid rgba(148, 163, 184, 0.2)",
+            borderRadius: "14px",
+            padding: "16px 20px",
+          }}
+        >
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              marginBottom: "12px",
+            }}
+          >
+            <h2 style={{ margin: 0, fontSize: "1rem", fontWeight: 700, color: "#f8fafc" }}>
+              Classement de la session
+            </h2>
+            <span style={{ fontSize: "0.78rem", color: "#94a3b8" }}>
+              Top 5 victoires (session active)
+            </span>
+          </div>
+
+          {sessionRuns.length === 0 ? (
+            <p style={{ margin: 0, fontSize: "0.88rem", color: "#94a3b8" }}>
+              Aucune victoire enregistree sur cette session pour l&apos;instant. Reussis un retour
+              sur Terre pour inscrire ton premier record.
+            </p>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+              {sessionRuns.map((entry, idx) => (
+                <div
+                  key={entry.id}
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    padding: "9px 14px",
+                    borderRadius: "10px",
+                    background:
+                      idx === 0 ? "rgba(74, 222, 128, 0.12)" : "rgba(30, 41, 59, 0.55)",
+                    border:
+                      idx === 0
+                        ? "1px solid rgba(74, 222, 128, 0.35)"
+                        : "1px solid rgba(148, 163, 184, 0.14)",
+                    fontSize: "0.9rem",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                    <span
+                      style={{
+                        fontWeight: 800,
+                        color: idx === 0 ? "#4ade80" : "#38bdf8",
+                        minWidth: "24px",
+                      }}
+                    >
+                      #{idx + 1}
+                    </span>
+                    <span style={{ fontWeight: 700 }}>{entry.score} pts</span>
+                  </div>
+                  <div style={{ display: "flex", gap: "16px", color: "#cbd5e1", fontSize: "0.85rem" }}>
+                    <span>{entry.doorsOpened} portes</span>
+                    <span style={{ fontVariantNumeric: "tabular-nums" }}>
+                      {formatTimer(entry.timeSeconds)}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       </div>
-      <canvas
-        ref={canvasRef}
-        width={800}
-        height={500}
-        style={{
-          width: "100%",
-          maxWidth: "800px",
-          aspectRatio: "800 / 500",
-          border: "2px solid #38bdf8",
-          backgroundColor: "#0f172a",
-          display: "block",
-          margin: "0 auto",
-        }}
-      />
     </main>
   );
 }
