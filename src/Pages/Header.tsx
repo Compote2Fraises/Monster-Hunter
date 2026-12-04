@@ -36,7 +36,7 @@ function Header() {
             cursor: "pointer",
           }}
         >
-          Le musée du turfu
+          Le musée du futur
         </h1>
       </Link>
 
