@@ -342,4 +342,4 @@ const css = `
   .hb-bar span{transition:width .35s ease}
 }
 `;
-`;
+

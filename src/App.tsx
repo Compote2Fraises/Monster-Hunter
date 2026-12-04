@@ -15,7 +15,6 @@ import P6 from "./Pages/P6";
 import P7 from "./Pages/P7";
 import P8 from "./Pages/P8";
 import SymbolTrail from "./Composents/SymbolTrail";
-import HautBas from "./Pages/HautBas";
 
 const SYMBOLS = ["福", "ㅊ", "力", "قوة", "☾", "✿", "§", "∞"];
 const COLORS = ["#e0e79a", "#e0e79a", "#e0e79a", "#e0e79a"];
