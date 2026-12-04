@@ -17,7 +17,7 @@ export default function P1() {
   titre="Une équipe soudée"
   disposition="photo-gauche"
   texte={[
-    "Une équipe d'ingénieurs a été retrouvée morte après une nuit blanche consacrée à un projet encore confidentiel baptisé « Monster Hunter ». Des traces de caféine et autres substances ont été détectées dans leur organisme.",
+    "Une équipe d'ingénieurs a été retrouvée morte après une nuit blanche consacrée à un projet encore confidentiel baptisé « Monster Hunter ». Des traces de caféine et autres substances ont été détectées dans leurs organismes.",
     "- 12 Boissons chaudes",
     "- 10 Boissons softs",
     "- 16 Boissons énergisantes",

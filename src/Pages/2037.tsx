@@ -17,7 +17,7 @@ export default function P7() {
   titre="Un sommeil réparateur"
   disposition="photo-droite"
   texte={[
-    "Un marché encadré permet désormais d'acheter ou de céder des heures de sommeil profond et réparateur. Ceux qui manquent de temps ou d'énergie y voient un moyen pratique de récupérer rapidement sans sacrifier leur rythme.",
+    "Un marché encadré permet désormais d'acheter ou de céder des heures de sommeil profond et réparateur. Ceux qui manquent de temps ou d'énergie y voient un moyen pratique de récupérer rapidement sans sacrifier leurs rythmes.",
     "D'autres choisissent au contraire de de de de de de ",
   ]}
 

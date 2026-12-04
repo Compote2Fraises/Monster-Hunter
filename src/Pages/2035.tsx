@@ -23,7 +23,7 @@ export default function P5() {
   disposition="photo-droite"
   texte={[
     "Une brève information circule : un simple caillou a été observé en train de se déplacer sans cause mécanique ou humaine apparente. L'événement reste marginal dans le flux quotidien des actualités.",
-    "La plupart des gens n'y prêtent guère attention, occupés par des sujets jugés plus concrets. L'incident est vite rangé au rang des curiosités sans conséquence.",
+    "La plupart des gens n'y prêtent guère attention, occupés par des sujets jugés plus concrets. L'incident est vite rangé au rang des curiosités sans conséquences.",
   ]}
 
 />
