@@ -12,7 +12,6 @@ import P6 from "./Pages/2033";
 import P7 from "./Pages/2037";
 import P8 from "./Pages/2040";
 import SymbolTrail from "./Composents/SymbolTrail";
-import HautBas from "./Pages/HautBas";
 
 const SYMBOLS = ["福", "ㅊ", "力", "قوة", "☾", "✿", "§", "∞"];
 const COLORS = ["#e0e79a", "#e0e79a", "#e0e79a", "#e0e79a"];
@@ -42,6 +41,8 @@ function App() {
           <Route path="/2037" element={<P7 />} />
           <Route path="/2040" element={<P8 />} />
           <Route path="/hautbas" element={<HautBas />} />
+          <Route path="/cyber" element={<PageCyber />} />
+          <Route path="/final-flag" element={<PageFinalFlag />} />
         </Routes>
       </VisitedPagesProvider>
     </Router>
