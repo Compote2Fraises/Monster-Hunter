@@ -20,7 +20,7 @@ export default function P1() {
     "Une équipe d'ingénieurs a été retrouvée morte après une nuit blanche consacrée à un projet encore confidentiel baptisé « Monster Hunter ». Des traces de caféine et autres substances ont été détectées dans leur organisme.",
     "- 12 Boissons chaudes",
     "- 10 Boissons softs",
-    "- 16 Boissons énèrgisantes",
+    "- 16 Boissons énergisantes",
     "À la suite de cet épisode, une percée inattendue en physique quantique a bouleversé l'équilibre mondial, entraînant un afflux massif de financements vers la recherche quantique au détriment de l'intelligence artificielle.",
     "Dès le milieu de l'année, le chiffrement RSA a été brisé. Faute d'avoir anticipé cette rupture, les gouvernements n'ont pas pu réagir à temps, provoquant un krach boursier.",
   ]}

@@ -17,7 +17,7 @@ export default function P8() {
   titre="Remplacement total"
   disposition="photo-gauche"
   texte={[
-    "Après une longue période marquée par l'automatisation et les systèmes autonomes, un retour en arrière s'opère sur de nombreux postes. Des humains sont rappelés pour reprendre des missions jugées trop délicates ou trop imprévisibles pour l'IA.",
+    "Après une longue période marquée par l'automatisation et les systèmes autonomes, un retour en arrière s'opère sur de nombreux postes. Des humains sont rappelés pour reprendre des missions autrefois géré par des IA. Ces dernières ayant perdu en performance à la suite des baisses d'investissement.",
     "Cette réintégration est perçue comme un rééquilibrage nécessaire face aux limites des machines. Le contact humain et le jugement direct redeviennent la référence sur ces tâches clés.",
   ]}
 

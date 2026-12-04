@@ -9,8 +9,12 @@ import "./PageFinale.css";
 /* ✏️ TON TEXTE FINAL : modifie ces lignes */
 const TITRE_FINAL = "La vraie histoire";
 const TEXTE_FINAL = [
-  "Premier paragraphe de ton texte.",
-  "Deuxième paragraphe.",
+  "Votre visite du musée des souvenirs est terminée.",
+  "De ce que savent les humains, la téléportation « ne marche pas ». À chaque expérience, rien n'arrive à destination et le sujet repart indemne, donc les labos classent ça comme un échec.",
+  "En réalité, a chaque tentative, une copie parfaite du corps apparaît ailleurs dans l'univers. Mais la mémoire ne passe pas, les copies s'éveillent adultes, intactes mais sans aucun souvenir. Ce sont les 'Doubles'.",
+  "Les Doubles naissent donc sans passé. Ils ne savent pas d'où ils viennent, ni ce qu'est un humain. Ils finissent par comprendre qu'ils descendent d'une civilisation qu'ils n'ont jamais connue, et ils construisent ce musée pour reconstituer ce qu'ils ont perdu : chaque salle représente une année, chaque salle contient un fragment de souvenir.",
+  "Vous êtes l'un de ces double, vous venez d'être créé. Cette visite du musée vous permet maintenant de comprendre en partie vos origines et certains des évènements majeurs ayant eu lieu ces dernières années.",
+  "Merci pour votre visite."
 ];
 
 const COULEURS = ["#eac431", "#ff9f1c", "#ff5a1f", "#ffffff"];

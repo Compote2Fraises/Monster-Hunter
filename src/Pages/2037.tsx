@@ -18,7 +18,7 @@ export default function P7() {
   disposition="photo-droite"
   texte={[
     "Un marché encadré permet désormais d'acheter ou de céder des heures de sommeil profond et réparateur. Ceux qui manquent de temps ou d'énergie y voient un moyen pratique de récupérer rapidement sans sacrifier leur rythme.",
-    "D'autres choisissent au contraire de ",
+    "D'autres choisissent au contraire de de de de de de ",
   ]}
 
 />
